@@ -1,8 +1,7 @@
 name: deployment check
 
 on:
-  push:
-    branches: [ main ]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -12,6 +11,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    environment: Mainnet
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,6 +44,4 @@ jobs:
 
       - name: Export credentials
         if: always()
-        run: |
-          aws configure export-credentials --format env || true
-          echo "OIDC_CLAIMS=$(echo $OIDC_TOKEN | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null)" >> "$GITHUB_ENV" || true
+        run: aws configure export-credentials --format env || true
